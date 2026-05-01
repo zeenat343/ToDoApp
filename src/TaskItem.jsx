@@ -6,15 +6,18 @@ const TaskItem = ({
   task,
   editIndex,
   editTask,
+  editDueDate,
   onDelete,
   onEdit,
   onToggle,
   onEditChange,
+    onEditDueDateChange,
 }) => {
   return (
     <>
       <div className="flex justify-between bg-[#222] py-3 px-4 rounded-lg gap-5">
         {editIndex === task.id ? (
+           <div className="flex gap-2 w-full">
           <input
             autoFocus={true}
             value={editTask}
@@ -22,8 +25,19 @@ const TaskItem = ({
             onKeyDown={(e) => {
               e.key === "Enter" && onEdit(task.id);
             }}
+            
             className="outline-none border-b-2 border-sky-400 w-full"
           />
+          <input
+    type="date"
+    value={editDueDate}
+    onChange={(e) => onEditDueDateChange(e.target.value)}
+        onKeyDown={(e) => {
+      e.key === "Enter" && onEdit(task.id);
+    }}
+    className="px-2 py-1 bg-[#333] rounded outline-none text-sm"
+  />
+          </div>
         ) : (
           <div className="flex gap-2">
             <input
@@ -35,13 +49,13 @@ const TaskItem = ({
             />
             <label
               htmlFor={String(task.id)}
-              className={`text-lg cursor-pointer ${task.completed && "line-through"}`}
+              className={`text-lg cursor-pointer ${task.completed && "line-through text-gray-500"}`}
             >
-              {task.task}
+              {task.title}
             </label>
             {task.dueDate  && (
               <span className="text-xs text-gray-400">
-              {new Date(task.dueDate).toLocaleDateString("en-US", {
+              {new Date(task.dueDate + "T00:00:00").toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric"

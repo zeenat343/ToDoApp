@@ -15,6 +15,7 @@ const ToDoApp = () => {
   );
   const [editIndex, setEditIndex] = useState(null);
   const [editTask, setEditTask] = useState("");
+   const [editDueDate, setEditDueDate] = useState("");
   const [filter, setFilter] = useState(FILTERS.ALL);
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -24,7 +25,7 @@ const ToDoApp = () => {
     if (task.trim() === "") return;
     setTasks([
       ...tasks,
-      { id: Date.now(), task: task.trim(), completed: false, dueDate: dueDate },
+      { id: Date.now(), title: task.trim(), completed: false, dueDate: dueDate },
     ]);
     setTask("");
     setDueDate("");
@@ -33,7 +34,9 @@ const ToDoApp = () => {
     setTasks(tasks.filter((t) => t.id !== id));
   };
   const clearAll = () => {
+     if (window.confirm("Are you sure you want to delete all tasks?")) {
     setTasks([]);
+     }
   };
   const clearCompleted = () => {
     setTasks(tasks.filter((t) => !t.completed));
@@ -42,14 +45,15 @@ const ToDoApp = () => {
     if (editIndex === id) {
       if (editTask.trim() === "") return;
       setTasks(
-        tasks.map((t) => (t.id === id ? { ...t, task: editTask.trim() } : t)),
+        tasks.map((t) => (t.id === id ? { ...t, title: editTask.trim(),dueDate: editDueDate } : t)),
       );
 
       setEditTask("");
       setEditIndex(null);
     } else {
       const taskToEdit = tasks.find((t) => t.id === id);
-      setEditTask(taskToEdit.task);
+      setEditTask(taskToEdit.title);
+      setEditDueDate(taskToEdit.dueDate);
       setEditIndex(id);
     }
   };
@@ -64,6 +68,7 @@ const ToDoApp = () => {
     if (filter === FILTERS.COMPLETED) return t.completed === true;
   });
 
+    const activeCount = tasks.filter((t) => !t.completed).length;
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -113,31 +118,31 @@ const ToDoApp = () => {
           {/* {Filter Section} */}
           <div className="flex justify-between items-center">
             <div className="flex gap-2">
-              <span
+              <button
                 onClick={() => setFilter(FILTERS.ALL)}
                 className={`px-3 py-2 rounded-sm  cursor-pointer ${filter === FILTERS.ALL ? "bg-sky-400  text-[#222]" : "bg-[#222]"}`}
               >
                 All
-              </span>
-              <span
+              </button>
+              <button
                 onClick={() => setFilter(FILTERS.ACTIVE)}
                 className={`px-3 py-2 rounded-sm  cursor-pointer ${filter === FILTERS.ACTIVE ? "bg-sky-400 text-[#222]" : "bg-[#222]"}`}
               >
                 Active
-              </span>
-              <span
+              </button>
+              <button
                 onClick={() => setFilter(FILTERS.COMPLETED)}
                 className={`px-3 py-2 rounded-sm  cursor-pointer ${filter === FILTERS.COMPLETED ? "bg-sky-400  text-[#222]" : "bg-[#222]"}`}
               >
                 Completed
-              </span>
+              </button>
             </div>
             <span className="text-xl bg-[#222] px-3 py-2 rounded-sm">
-              {filteredTasks.length} Tasks
+              {activeCount} Left
             </span>
           </div>
           {/* {Tasks} */}
-          <div className="flex flex-col gap-3 h-39 overflow-y-auto overflow-hidden ">
+          <div className="flex flex-col gap-3 h-39 overflow-y-auto  ">
             {filteredTasks.length === 0 ? (
               <div className="text-center text-gray-500 py-8">
                 {filter === FILTERS.ALL
@@ -153,10 +158,13 @@ const ToDoApp = () => {
                   task={t}
                   editIndex={editIndex}
                   editTask={editTask}
+                    editDueDate={editDueDate}
                   onDelete={deleteTask}
                   onEdit={editingTask}
                   onToggle={toggleTask}
                   onEditChange={setEditTask}
+                   onEditDueDateChange={setEditDueDate}
+
                 />
               ))
             )}
