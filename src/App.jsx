@@ -1,12 +1,8 @@
-import React from 'react'
-import ToDoApp from './ToDoApp'
+import React from "react";
+import ToDoApp from "./ToDoApp";
 
 const App = () => {
-  return (
-    <div>
-      <ToDoApp/>
-    </div>
-  )
-}
+  return <ToDoApp />;
+};
 
-export default App
+export default App;
